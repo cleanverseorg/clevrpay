@@ -103,7 +103,7 @@ Withdraw flow: user converts A-Token back to the supported token and sends it to
    - If sufficient: proceed to step 3
 
 3. **Call withdraw** - Invoke `withdraw` method on A-Token Access Core contract
-   - Reference: [access_core.abi](./references/access_core.abi)
+   - Reference: [access_core.md](./references/access_core.md)
    - ABI function: `withdraw(address aToken, uint256 amount, address recipient)`
    - Parameters: aToken address, amount, recipient address
 
