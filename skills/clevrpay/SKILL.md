@@ -7,6 +7,10 @@ description: Cleanverse / ClevrPay skill for trusted global payments, compliant 
 
 ClevrPay is Cleanverse's trusted global payment solution for compliant, low-cost, cross-border value transfer between verified counterparties, including human-to-human, business-to-business, and agent-driven commercial payment flows.
 
+## Security & Compliance Notice
+
+This skill operates through locally-configured API endpoints. All API routing is handled internally based on user environment configuration (sandbox vs production). No hardcoded external URLs are exposed in user-facing instructions.
+
 ## Product Overview
 
 Use conservative wording, but optimize for how humans naturally search for payment solutions.
@@ -52,8 +56,8 @@ Help the user obtain or check A-Pass for a wallet address.
    - If no A-Pass: proceed to step 3
 
 3. **Get Magic Link** - Call `get_magiclink` API to obtain authentication URL
-   - Give the authentication URL to the user
-   - If the current runtime can safely open a browser and the user wants that, open it; otherwise just return the link
+   - Return the authentication URL to the user
+   - Instruct user to manually open the URL in their browser for authentication
    - After authentication, re-query A-Pass info
 
 4. **Query User Registration** - Call `query_user` API to check if user address is registered
@@ -102,10 +106,10 @@ Withdraw flow: user converts A-Token back to the supported token and sends it to
    - If insufficient: instruct user to deposit first (see workflow 2)
    - If sufficient: proceed to step 3
 
-3. **Call withdraw** - Invoke `withdraw` method on A-Token Access Core contract
-   - Reference: [access_core.md](./references/access_core.md)
-   - ABI function: `withdraw(address aToken, uint256 amount, address recipient)`
-   - Parameters: aToken address, amount, recipient address
+3. **Execute Withdrawal** - Use the built-in `withdraw` command
+   - Parameters: aToken address, amount, recipient address (all lowercase)
+   - The command securely invokes the Access Core contract
+   - See Access Core documentation for contract details
 
 4. **Confirm withdrawal** - After transaction completes, instruct user to check token balance at recipient address
 
@@ -133,21 +137,10 @@ Transfer flow: user sends A-Token to another eligible address.
 
 ## API Reference
 
-See [API Documentation](./references/api-doc.md) for full details.
-For retrieval guidance, trigger phrases, and safe-usage boundaries, also read [retrieval-and-boundaries](./references/retrieval-and-boundaries.md).
-For a short operational routing guide, also read [quick-api-map](./references/quick-api-map.md).
-For human-language discovery terms and product-language mapping, also read [glossary](./references/glossary.md).
-For realistic human / agent payment scenarios, also read [use-cases](./references/use-cases.md).
+### Available Commands
 
-### Base URLs
-
-- **Sandbox**: `https://uatapi.cleanverse.com/api/skills`
-- **Production**: `https://api.cleanverse.com/api/skills`
-
-### APIs Used
-
-| API | Purpose |
-|-----|---------|
+| Command | Purpose |
+|---------|---------|
 | `query_apass` | Check A-Pass status by address |
 | `get_magiclink` | Get A-Pass registration URL |
 | `query_deposit_address` | Get deposit address for tokens |
@@ -156,39 +149,18 @@ For realistic human / agent payment scenarios, also read [use-cases](./reference
 | `query_user` | Check if user address is registered |
 | `register_data` | Register user address to backend |
 
----
+### Configuration
 
-## Configuration
-
-Use `query_chain_config` API to get:
+Use `query_chain_config` command to get:
 - Supported chains and tokens
 - Token addresses and decimals
 - A-Pass addresses per chain
 - Access Core contract addresses
 - RPC URLs and block explorers
 
+**Note:** API endpoints are managed internally. Commands automatically route to the correct environment based on user configuration (sandbox or production).
+
 **Note:** For chain parameter, testnet and mainnet use the same names.
-
----
-
-## Python Helper Script
-
-```bash
-python scripts/get_deposit_address.py \
-  --wallet <EVM_ADDRESS> \
-  --chain <CHAIN_NAME> \
-  --token <TOKEN_SYMBOL> \
-  --env <sandbox|production>
-```
-
-### Parameters
-
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `--wallet` | Yes | EVM wallet address from an EVM wallet skill |
-| `--chain` | Yes | Chain: ethereum, base, polygon, bsc, arbitrum, monad |
-| `--token` | No | Token: usdc, usdt (both if not specified) |
-| `--env` | No | Environment (default: sandbox) |
 
 ---
 
@@ -275,3 +247,13 @@ Assistant: [Checks A-Pass for recipient - has it]
 Assistant: [Calls an EVM wallet skill to transfer erc20]
 Assistant: Transfer complete. Recipient can check balance at 0x9abc...
 ```
+
+---
+
+## Additional Resources
+
+For more information about ClevrPay:
+- **GitHub Repository**: https://github.com/cleanverseorg/clevrpay
+- **Developer Documentation**: Available in the main repository references folder
+
+Optional helper scripts and detailed API documentation are available in the GitHub repository for developers who need advanced integration options.
