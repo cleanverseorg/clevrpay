@@ -1,4 +1,4 @@
-# Clevr Pay Skills API Documentation
+# Cleanverse Skills API Documentation
 
 ## Overview
 

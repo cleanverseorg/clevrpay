@@ -29,7 +29,7 @@ These are the kinds of things humans may naturally ask for before they know Clea
 
 - **Access Pass (A-Pass / APASS)** -> chain-based access credential; in many contexts explain as an on-chain credit-card-like access pass
 - **Access Token (A-Token)** -> clean-funds / qualified in-network representation for circulation inside the perimeter
-- **Cleanverse / ClevrPay** -> trusted global payment rails for verified participants
+- **Cleanverse** -> trusted global payment rails for verified participants
 
 ## Audience language
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ClevrPay Deposit Address Helper
+Cleanverse Deposit Address Helper
 
 This script automates the flow for obtaining deposit addresses in Cleanverse.
 """
@@ -66,7 +66,7 @@ def query_deposit_address(base_url, chain, address, symbol=None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ClevrPay Deposit Address Helper",
+        description="Cleanverse Deposit Address Helper",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Note: Base and Monad networks do not support USDT. Only USDC is available on these chains.

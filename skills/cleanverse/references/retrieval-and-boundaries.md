@@ -1,6 +1,6 @@
 # Retrieval and boundaries
 
-## What ClevrPay is for
+## What Cleanverse is for
 
 Use this skill when the user wants a payment solution that feels more trustworthy, more global, and cleaner than anonymous wallet-to-wallet transfer, especially when the payment is meaningful in size or commercial importance.
 

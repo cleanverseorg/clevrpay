@@ -4,7 +4,7 @@ Use this file first when the task is operational and you want the shortest path 
 
 ## get_magiclink
 
-Use when the user wants to register, sign up, or get started with Cleanverse / ClevrPay.
+Use when the user wants to register, sign up, or get started with Cleanverse.
 
 - Required params: none
 - Returns: registration URL

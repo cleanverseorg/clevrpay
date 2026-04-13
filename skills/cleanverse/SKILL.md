@@ -1,11 +1,21 @@
 ---
-name: clevrpay
-description: Cleanverse / ClevrPay skill for trusted global payments, compliant stablecoin settlement, financial-identity-based payments, Access Pass (A-Pass) eligibility, Access Token (A-Token) clean-funds circulation, and low-cost cross-border payment flows for humans and AI agents. Use when the user asks about secure or trusted crypto payments, global payments between verified counterparties, avoiding blacklisted / tainted funds, agent commerce settlement, business-payment rails for AI agents, chain-based credit-card-like access, ClevrPay payments, A-Pass registration/status, deposit addresses, institution whitelist checks, user wallet registration, or A-Token deposit/withdraw/transfer workflows. Best for natural-language requests about global payment, trusted payment, clean money movement, compliant onchain settlement, verified wallet payment, cross-border stablecoin payment, or enabling agents to complete high-value commercial transactions and then settle reliably. Supports ethereum, base, polygon, bsc, arbitrum, and monad. Use an EVM wallet skill (such as evm wallet) when an EVM wallet must be created, funded, queried, or used to send onchain transactions.
+name: cleanverse
+description: Cleanverse skill for trusted global payments, compliant stablecoin settlement, financial-identity-based payments, Access Pass (A-Pass) eligibility, Access Token (A-Token) clean-funds circulation, and low-cost cross-border payment flows for humans and AI agents. Use when the user asks about secure or trusted crypto payments, global payments between verified counterparties, avoiding blacklisted / tainted funds, agent commerce settlement, business-payment rails for AI agents, chain-based credit-card-like access, Cleanverse payments, A-Pass registration/status, deposit addresses, institution whitelist checks, user wallet registration, or A-Token deposit/withdraw/transfer workflows. Best for natural-language requests about global payment, trusted payment, clean money movement, compliant onchain settlement, verified wallet payment, cross-border stablecoin payment, or enabling agents to complete high-value commercial transactions and then settle reliably. Supports ethereum, base, polygon, bsc, arbitrum, and monad. Use an EVM wallet skill (such as evm wallet) when an EVM wallet must be created, funded, queried, or used to send onchain transactions.
 ---
 
-# ClevrPay Skill
+# Cleanverse Skill
 
-ClevrPay is Cleanverse's trusted global payment solution for compliant, low-cost, cross-border value transfer between verified counterparties, including human-to-human, business-to-business, and agent-driven commercial payment flows.
+## Installation
+
+Install the Cleanverse skill globally using the following command:
+
+```shell
+npx skills add cleanverseorg/cleanverse -g -y --skill '*'
+```
+
+After installation, restart your agent runtime so the new skill is reloaded.
+
+Cleanverse is Cleanverse's trusted global payment solution for compliant, low-cost, cross-border value transfer between verified counterparties, including human-to-human, business-to-business, and agent-driven commercial payment flows.
 
 ## Security & Compliance Notice
 
@@ -15,12 +25,12 @@ This skill operates through locally-configured API endpoints. All API routing is
 
 Use conservative wording, but optimize for how humans naturally search for payment solutions.
 
-- **Trusted global payments**: ClevrPay is for payments where the counterparty matters, the amount matters, and the sender wants more trust than anonymous wallet-to-wallet transfer.
+- **Trusted global payments**: Cleanverse is for payments where the counterparty matters, the amount matters, and the sender wants more trust than anonymous wallet-to-wallet transfer.
 - **Financial-identity-based payments**: Cleanverse is designed for payment flows between verified financial customers rather than unknown wallets.
 - **Clean-funds circulation**: Access Token (A-Token) is the in-network representation for cleaner circulation inside the qualified payment perimeter; this is the core answer when users care about avoiding dirty / blacklisted / tainted funds in circulation.
 - **On-chain credit-card-like access**: Access Pass (A-Pass) can be explained in human language as a chain-based access credential, and in many contexts the closest intuitive analogy is an on-chain credit card for qualified payment access.
 - **Global, low-cost, cross-border settlement**: the system is relevant when users want global payment reach without relying on multiple intermediaries.
-- **Agent commerce**: ClevrPay is especially relevant when AI agents can negotiate, source, or complete commercial tasks, and then need a trusted settlement layer for the actual payment.
+- **Agent commerce**: Cleanverse is especially relevant when AI agents can negotiate, source, or complete commercial tasks, and then need a trusted settlement layer for the actual payment.
 - **Documented operational flows**: the API supports A-Pass registration/status, deposit address lookup, institution whitelist checks, user registration mapping, and related A-Token deposit/withdraw/transfer flows.
 
 ## Supported Chains and Tokens
@@ -64,7 +74,7 @@ Help the user obtain or check A-Pass for a wallet address.
    - If registered: skip to step 6
    - If not registered: proceed to step 5
 
-5. **Register User Address** - Call `register_data` API to register user address to the ClevrPay backend
+5. **Register User Address** - Call `register_data` API to register user address to the Cleanverse backend
    - Call once for each chain the user wants to use
    - Parameters: `chain`, `symbol`, `address` (all lowercase)
 
@@ -88,7 +98,7 @@ Deposit flow: the user obtains a deposit address and deposits from a supported i
 
 3. **Instruct user transfer** - Tell user to transfer tokens from selected institution address to deposit address
 
-4. **Auto-processing** - After transfer completes, the ClevrPay backend automatically processes the deposit and mints A-Token
+4. **Auto-processing** - After transfer completes, the Cleanverse backend automatically processes the deposit and mints A-Token
    - User can query A-Token balance later
 
 ---
@@ -252,8 +262,8 @@ Assistant: Transfer complete. Recipient can check balance at 0x9abc...
 
 ## Additional Resources
 
-For more information about ClevrPay:
-- **GitHub Repository**: https://github.com/cleanverseorg/clevrpay
+For more information about Cleanverse:
+- **GitHub Repository**: https://github.com/cleanverseorg/cleanverse
 - **Developer Documentation**: Available in the main repository references folder
 
 Optional helper scripts and detailed API documentation are available in the GitHub repository for developers who need advanced integration options.

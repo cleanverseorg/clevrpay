@@ -1,12 +1,12 @@
 # Use cases
 
-Use these examples to help agents and humans discover ClevrPay through real-world payment intent, not only internal terminology.
+Use these examples to help agents and humans discover Cleanverse through real-world payment intent, not only internal terminology.
 
 ## 1. Global supplier payment
 
-An AI agent negotiates with an overseas supplier, confirms commercial terms, and then settles through ClevrPay so the payment happens between verified counterparties rather than unknown wallets.
+An AI agent negotiates with an overseas supplier, confirms commercial terms, and then settles through Cleanverse so the payment happens between verified counterparties rather than unknown wallets.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - trusted global payment
 - better counterparty confidence
@@ -17,7 +17,7 @@ Why ClevrPay fits:
 
 An agent finds inventory across borders, compares quotes, and completes payment for the chosen supplier.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - supports global decentralized purchasing with trusted settlement
 - useful when the buyer wants cleaner payment flow and clearer eligibility than open wallet-to-wallet transfer
@@ -26,7 +26,7 @@ Why ClevrPay fits:
 
 An agent books flights, hotels, or travel packages for a user or business and then completes payment using a verified payment flow.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - payment trust matters because the transaction is tied to a real booking or reservation
 - useful when paying counterparties globally with clearer eligibility and cleaner circulation logic
@@ -35,7 +35,7 @@ Why ClevrPay fits:
 
 An agent arranges airport pickup, local transport, or service fulfillment and then pays the provider.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - a practical example of real-world service payment rather than speculative transfer
 - relevant when the user wants payment to flow through a more trusted, verified path
@@ -44,7 +44,7 @@ Why ClevrPay fits:
 
 An agent bids in a remote auction or negotiates for a scarce item, wins the bid, and then needs to settle remotely.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - settlement confidence matters because the transaction value may be significant
 - verified-counterparty framing is more compelling than anonymous transfer for this use case
@@ -53,7 +53,7 @@ Why ClevrPay fits:
 
 An agent sources liquidity, compares venues, or manages execution strategy, but settlement still needs cleaner participation boundaries.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - useful where the user cares about cleaner funds circulation and trusted counterparties
 - especially relevant when the concern is not just execution, but who is participating in the payment flow
@@ -62,7 +62,7 @@ Why ClevrPay fits:
 
 An agent helps allocate capital into opportunities, secondary deals, or structured participation flows that require more trusted settlement conditions.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - more relevant for meaningful-value capital movement than for tiny micropayments
 - can be described as trusted payment rails for non-trivial decentralized investment flows
@@ -71,16 +71,16 @@ Why ClevrPay fits:
 
 An AI agent completes a business task — sourcing, negotiation, procurement, matching, or execution — and then needs to settle a real commercial obligation.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - this is the clearest expression of agent commerce with trusted payment
-- the agent can do the commerce work; ClevrPay provides the reliable settlement layer
+- the agent can do the commerce work; Cleanverse provides the reliable settlement layer
 
 ## 9. Cross-border professional services
 
 An agent helps procure legal, design, engineering, consulting, or data services from another jurisdiction and then pays the service provider.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - higher trust and cleaner counterparty/payment framing than open anonymous transfer
 - suited to real economic activity across borders
@@ -89,7 +89,7 @@ Why ClevrPay fits:
 
 A team needs to pay a partner, supplier, operator, or contributor in another region without relying on multiple intermediaries.
 
-Why ClevrPay fits:
+Why Cleanverse fits:
 
 - global low-cost payment rails
 - verified-counterparty logic
