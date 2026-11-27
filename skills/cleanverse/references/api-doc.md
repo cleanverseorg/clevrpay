@@ -1,4 +1,4 @@
-# Cleanverse Skills API Documentation
+# Clevr Pay Skills API Documentation
 
 ## Overview
 
@@ -11,6 +11,8 @@ The Cleanverse Skills API is designed for integration with Large Language Models
 - Query deposit-eligible institution whitelist for supported tokens
 - Register user wallet address and receive deposit address mapping
 - Query user registration status, deposit address, and blacklist info
+- Query supported chains and tokens for on/off-ramp (fiat ↔ crypto)
+- Create Transak on-ramp/off-ramp widget URL for fiat transactions
 
 ---
 
@@ -23,7 +25,7 @@ The Cleanverse Skills API is designed for integration with Large Language Models
 
 ## API Update Notice
 
-> **Update Date**: 2026-04-01
+> **Update Date**: 2026-03-20
 >
 > All endpoints **no longer require** the `orgId` field:
 >
@@ -34,6 +36,8 @@ The Cleanverse Skills API is designed for integration with Large Language Models
 > - `query_deposit_institutions`: Does not require `orgId`
 > - `register_data`: Does not require `orgId`
 > - `query_user`: Does not require `orgId`
+> - `get_ramp_chain`: Does not require `orgId`
+> - `create_ramp_widget_url`: Does not require `orgId`
 
 ---
 
@@ -47,7 +51,7 @@ Retrieves the A-Pass registration URL (magic link).
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/get_magiclink
 ```
 
@@ -57,11 +61,11 @@ No request body, no parameters required.
 
 #### Response
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `code` | string | Response code (0000 = success) |
-| `message` | string | Response message |
-| `data.register_url` | string | A-Pass registration URL |
+| Field               | Type   | Description                    |
+| ------------------- | ------ | ------------------------------ |
+| `code`              | string | Response code (0000 = success) |
+| `message`           | string | Response message               |
+| `data.register_url` | string | A-Pass registration URL        |
 
 #### Response Example
 
@@ -99,17 +103,17 @@ Retrieves A-Pass basic information by blockchain address, including tier, expira
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/query_apass
 ```
 
 #### Request Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `chain` | string | Yes | Blockchain name (e.g., solana, base) |
-| `address` | string | Yes | Wallet address on the chain |
-| `symbol` | string | No | Token symbol (optional) |
+| Field     | Type   | Required | Description                          |
+| --------- | ------ | -------- | ------------------------------------ |
+| `chain`   | string | Yes      | Blockchain name (e.g., solana, base) |
+| `address` | string | Yes      | Wallet address on the chain          |
+| `symbol`  | string | No       | Token symbol (optional)              |
 
 #### Request Example
 
@@ -122,16 +126,16 @@ POST /api/skills/query_apass
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `cvRecordId` | string | CV record ID |
-| `expirationTime` | long | Expiration timestamp (seconds) |
-| `tier` | string | Tier level |
-| `subTier` | integer | Sub tier |
-| `group` | string | Group |
-| `subGroup` | string | Sub group |
-| `state` | integer | Status (1=active, 2=frozen) |
-| `currentKycHash` | string | Current KYC data hash |
+| Field            | Type    | Description                    |
+| ---------------- | ------- | ------------------------------ |
+| `cvRecordId`     | string  | CV record ID                   |
+| `expirationTime` | long    | Expiration timestamp (seconds) |
+| `tier`           | string  | Tier level                     |
+| `subTier`        | integer | Sub tier                       |
+| `group`          | string  | Group                          |
+| `subGroup`       | string  | Sub group                      |
+| `state`          | integer | Status (1=active, 2=frozen)    |
+| `currentKycHash` | string  | Current KYC data hash          |
 
 #### Response Example
 
@@ -180,17 +184,17 @@ Retrieves USDC and USDT deposit wallet addresses by blockchain address. For Sola
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/query_deposit_address
 ```
 
 #### Request Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `chain` | string | Yes | Blockchain name (e.g., solana, base) |
-| `address` | string | Yes | Wallet address on the chain |
-| `symbol` | string | No | Token symbol (optional; Solana returns both USDC and USDT) |
+| Field     | Type   | Required | Description                                                |
+| --------- | ------ | -------- | ---------------------------------------------------------- |
+| `chain`   | string | Yes      | Blockchain name (e.g., solana, base)                       |
+| `address` | string | Yes      | Wallet address on the chain                                |
+| `symbol`  | string | No       | Token symbol (optional; Solana returns both USDC and USDT) |
 
 #### Request Example
 
@@ -203,12 +207,12 @@ POST /api/skills/query_deposit_address
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `address` | string | Wallet address |
-| `chain` | string | Blockchain network |
-| `txHash` | string | Transaction hash (nullable) |
-| `aPassAddress` | string | A-Pass NFT address |
+| Field               | Type   | Description                 |
+| ------------------- | ------ | --------------------------- |
+| `address`           | string | Wallet address              |
+| `chain`             | string | Blockchain network          |
+| `txHash`            | string | Transaction hash (nullable) |
+| `aPassAddress`      | string | A-Pass NFT address          |
 | `depositUSDCWallet` | string | USDC deposit wallet address |
 | `depositUSDTWallet` | string | USDT deposit wallet address |
 
@@ -257,7 +261,7 @@ Returns supported chain configuration for all networks: chain id, display name, 
 
 #### Endpoint
 
-```
+```text
 GET/POST /api/skills/query_chain_config
 ```
 
@@ -267,42 +271,43 @@ No request body. No parameters required. Supports both GET and POST.
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
+| Field         | Type  | Description                          |
+| ------------- | ----- | ------------------------------------ |
 | `data.chains` | array | Array of chain configuration objects |
 
 #### Chain Object (`chains[]`)
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `chain` | string | Chain key |
-| `chain_id` | integer | Numeric chain id (e.g., -1 for Solana) |
-| `chain_name` | string | Display name |
-| `explorer` | string | Block explorer base URL |
-| `is_evm` | boolean | Whether chain is EVM |
-| `rpc_url` | string | RPC endpoint |
-| `operator_address` | string | Operator address |
-| `fee_pay_address` | string | Fee payer address |
-| `fee_receive_address` | string | Fee receiver address |
-| `rent_payer_address` | string | Rent payer (Solana; may be empty) |
-| `apass_address` | string | A-Pass program or NFT address |
-| `wallet_core` | string | Wallet core address (may be empty) |
-| `tokens` | array | Configured tokens for this chain |
+| Field                  | Type    | Description                                             |
+| ---------------------- | ------- | ------------------------------------------------------- |
+| `chain`                | string  | Chain key                                               |
+| `chain_id`             | integer | Numeric chain id (e.g., -1 for Solana)                  |
+| `chain_name`           | string  | Display name                                            |
+| `explorer`             | string  | Block explorer base URL                                 |
+| `is_evm`               | boolean | Whether chain is EVM                                    |
+| `rpc_url`              | string  | RPC endpoint                                            |
+| `operator_address`     | string  | Operator address                                        |
+| `fee_pay_address`      | string  | Fee payer address                                       |
+| `fee_receive_address`  | string  | Fee receiver address                                    |
+| `rent_payer_address`   | string  | Rent payer (Solana; may be empty)                       |
+| `apass_address`        | string  | A-Pass program or NFT address                           |
+| `wallet_core`          | string  | Wallet core address (may be empty)                      |
+| `supports_gas_sponsor` | boolean | Whether chain supports gas sponsorship (fee delegation) |
+| `tokens`               | array   | Configured tokens for this chain                        |
 
 #### Token Object (`tokens[]`)
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `chain` | string | Chain key |
-| `symbol` | string | Origin symbol |
-| `a_symbol` | string | A-Token symbol |
-| `token_address` | string | Token mint/contract address |
-| `name` | string | Display name |
-| `decimals` | integer | Decimals |
-| `icon` | string | Icon URL |
-| `token_category` | string | Category (e.g., token) |
-| `access_core` | string | Access core (may be empty) |
-| `deposit_gateway` | string | Deposit gateway (may be empty) |
+| Field             | Type    | Description                    |
+| ----------------- | ------- | ------------------------------ |
+| `chain`           | string  | Chain key                      |
+| `symbol`          | string  | Origin symbol                  |
+| `a_symbol`        | string  | A-Token symbol                 |
+| `token_address`   | string  | Token mint/contract address    |
+| `name`            | string  | Display name                   |
+| `decimals`        | integer | Decimals                       |
+| `icon`            | string  | Icon URL                       |
+| `token_category`  | string  | Category (e.g., token)         |
+| `access_core`     | string  | Access core (may be empty)     |
+| `deposit_gateway` | string  | Deposit gateway (may be empty) |
 
 #### Response Example
 
@@ -369,16 +374,16 @@ Returns the list of institutions allowed for deposit (whitelist) grouped by orig
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/query_deposit_institutions
 ```
 
 #### Request Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `chain` | string | Yes | Blockchain name (e.g., solana, base) |
-| `symbol` | string | Yes | Token symbol (e.g., usdt, usdc) |
+| Field    | Type   | Required | Description                          |
+| -------- | ------ | -------- | ------------------------------------ |
+| `chain`  | string | Yes      | Blockchain name (e.g., solana, base) |
+| `symbol` | string | Yes      | Token symbol (e.g., usdt, usdc)      |
 
 #### Request Example
 
@@ -391,29 +396,29 @@ POST /api/skills/query_deposit_institutions
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `chain` | string | Chain key (may be empty) |
-| `token_whitelist` | array | Entries per origin/A-Token pair |
+| Field             | Type   | Description                     |
+| ----------------- | ------ | ------------------------------- |
+| `chain`           | string | Chain key (may be empty)        |
+| `token_whitelist` | array  | Entries per origin/A-Token pair |
 
 #### Token Whitelist Object (`token_whitelist[]`)
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `origin_symbol` | string | Origin token symbol |
-| `origin_token_address` | string | Origin token address |
-| `atoken_symbol` | string | A-Token symbol |
-| `atoken_address` | string | A-Token address |
-| `whitelist` | array | Whitelisted institutions |
+| Field                  | Type   | Description              |
+| ---------------------- | ------ | ------------------------ |
+| `origin_symbol`        | string | Origin token symbol      |
+| `origin_token_address` | string | Origin token address     |
+| `atoken_symbol`        | string | A-Token symbol           |
+| `atoken_address`       | string | A-Token address          |
+| `whitelist`            | array  | Whitelisted institutions |
 
 #### Institution Object (`whitelist[]`)
 
-| Field | Type | Description |
-|-------|------|-------------|
+| Field          | Type   | Description          |
+| -------------- | ------ | -------------------- |
 | `service_name` | string | Service display name |
-| `entity_name` | string | Legal entity name |
-| `category` | string | Business category |
-| `icon` | string | Icon URL |
+| `entity_name`  | string | Legal entity name    |
+| `category`     | string | Business category    |
+| `icon`         | string | Icon URL             |
 
 #### Response Example
 
@@ -470,17 +475,17 @@ Registers (writes) a user wallet address for the given chain and token. Returns 
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/register_data
 ```
 
 #### Request Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `chain` | string | Yes | Blockchain name (e.g., base) |
-| `symbol` | string | Yes | Token symbol (e.g., usdc) |
-| `address` | string | Yes | User wallet address |
+| Field     | Type   | Required | Description                  |
+| --------- | ------ | -------- | ---------------------------- |
+| `chain`   | string | Yes      | Blockchain name (e.g., base) |
+| `symbol`  | string | Yes      | Token symbol (e.g., usdc)    |
+| `address` | string | Yes      | User wallet address          |
 
 #### Request Example
 
@@ -494,12 +499,12 @@ POST /api/skills/register_data
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `user_address` | string | Registered user wallet address |
-| `deposit_address` | string | Mapped Cleanverse deposit address |
-| `chain` | string | Blockchain |
-| `symbol` | string | Token symbol (may be empty string) |
+| Field             | Type   | Description                        |
+| ----------------- | ------ | ---------------------------------- |
+| `user_address`    | string | Registered user wallet address     |
+| `deposit_address` | string | Mapped Cleanverse deposit address  |
+| `chain`           | string | Blockchain                         |
+| `symbol`          | string | Token symbol (may be empty string) |
 
 #### Response Example
 
@@ -544,17 +549,17 @@ Queries a registered user by chain, token symbol, and address. Returns deposit a
 
 #### Endpoint
 
-```
+```text
 POST /api/skills/query_user
 ```
 
 #### Request Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `chain` | string | Yes | Blockchain name (e.g., base) |
-| `symbol` | string | Yes | Token symbol (e.g., usdc) |
-| `address` | string | Yes | User wallet address |
+| Field     | Type   | Required | Description                  |
+| --------- | ------ | -------- | ---------------------------- |
+| `chain`   | string | Yes      | Blockchain name (e.g., base) |
+| `symbol`  | string | Yes      | Token symbol (e.g., usdc)    |
+| `address` | string | Yes      | User wallet address          |
 
 #### Request Example
 
@@ -568,15 +573,15 @@ POST /api/skills/query_user
 
 #### Response Data
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `chain` | string | Blockchain |
-| `symbol` | string | Token symbol (may be empty string) |
-| `user_address` | string | User wallet address |
-| `deposit_address` | string | Deposit address |
-| `deposit_address_status` | string | Deposit address status (may be empty) |
-| `status` | integer | User/account status (e.g., 0) |
-| `blacklist_reason` | string | Blacklist reason if applicable (may be empty) |
+| Field                    | Type    | Description                                   |
+| ------------------------ | ------- | --------------------------------------------- |
+| `chain`                  | string  | Blockchain                                    |
+| `symbol`                 | string  | Token symbol (may be empty string)            |
+| `user_address`           | string  | User wallet address                           |
+| `deposit_address`        | string  | Deposit address                               |
+| `deposit_address_status` | string  | Deposit address status (may be empty)         |
+| `status`                 | integer | User/account status (e.g., 0)                 |
+| `blacklist_reason`       | string  | Blacklist reason if applicable (may be empty) |
 
 #### Response Example
 
@@ -616,11 +621,172 @@ POST /api/skills/query_user
 
 ---
 
+### 8. get_ramp_chain
+
+Returns supported blockchain networks and token symbols for on/off-ramp (fiat ↔ crypto) flows.
+
+**When to Use**: When user asks which chains or tokens are supported for ramp, "can I use USDC on BSC", or needs the allowed chain/symbols list for Transak ramp.
+
+#### Endpoint
+
+```text
+GET/POST /api/skills/get_ramp_chain
+```
+
+#### Request
+
+No request body. Supports both GET and POST. No parameters required.
+
+#### Response Data
+
+| Field  | Type  | Description            |
+| ------ | ----- | ---------------------- |
+| `data` | array | Array of chain objects |
+
+#### Chain Object (`data[]`)
+
+| Field       | Type   | Description                                   |
+| ----------- | ------ | --------------------------------------------- |
+| `chainName` | string | Chain key (e.g., solana, base, ethereum, bsc) |
+| `symbols`   | array  | Supported token symbols (e.g., USDC, USDT)    |
+
+#### Response Example
+
+```json
+{
+  "code": "0000",
+  "message": "success",
+  "data": [
+    {
+      "chainName": "solana",
+      "symbols": ["USDC", "USDT"]
+    },
+    {
+      "chainName": "base",
+      "symbols": ["USDC"]
+    },
+    {
+      "chainName": "ethereum",
+      "symbols": ["USDC", "USDT"]
+    },
+    {
+      "chainName": "bsc",
+      "symbols": ["USDC", "USDT"]
+    }
+  ]
+}
+```
+
+#### LLM Tool Schema
+
+```json
+{
+  "name": "get_ramp_chain",
+  "description": "Get supported chains and token symbols for on/off-ramp. No parameters. Use before creating a ramp widget URL or when user asks which networks/tokens are supported for fiat ramp.",
+  "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  }
+}
+```
+
+---
+
+### 9. create_ramp_widget_url
+
+Creates a Transak on-ramp and/or off-ramp session and returns a hosted widget URL plus an order id. Open `widgetUrl` in a browser or WebView for the user to complete KYC and payment.
+
+**When to Use**: When user wants to "buy crypto with card", "sell to bank", "fiat on-ramp", "off-ramp", or needs a Transak widget link for a given wallet and token.
+
+#### Endpoint
+
+```text
+POST /api/skills/create_ramp_widget_url
+```
+
+#### Request Parameters
+
+| Field            | Type   | Required | Description                                                                 |
+| ---------------- | ------ | -------- | --------------------------------------------------------------------------- |
+| `buyOrSell`      | string | Yes      | `BUY`, `SELL`, or `BUY,SELL` (comma-separated) for both flows               |
+| `symbol`         | string | Yes      | Crypto token symbol (e.g., USDC, USDT); must be supported on `wallet.chain` |
+| `email`          | string | Yes      | User email for the ramp session                                             |
+| `wallet`         | object | Yes      | Destination/source wallet: `address` and `chain`                            |
+| `wallet.address` | string | Yes      | Wallet address on the specified chain                                       |
+| `wallet.chain`   | string | Yes      | Chain key (e.g., bsc, solana)                                               |
+| `fiatAmount`     | number | No       | Fiat amount (optional; often used for **BUY**)                              |
+| `fiatCurrency`   | string | No       | Fiat currency code (optional; e.g., USD)                                    |
+
+#### Request Example
+
+```json
+{
+  "buyOrSell": "SELL",
+  "symbol": "USDC",
+  "email": "user@example.com",
+  "wallet": {
+    "address": "0x9f4A7c81C5A4f249902CC3EEFe864D4d11f42d14",
+    "chain": "bsc"
+  }
+}
+```
+
+#### Response Data
+
+| Field       | Type   | Description                                    |
+| ----------- | ------ | ---------------------------------------------- |
+| `orderId`   | string | Ramp order identifier (e.g., Transak order id) |
+| `widgetUrl` | string | Full URL to open the hosted ramp widget        |
+
+#### Response Example
+
+```json
+{
+  "code": "0000",
+  "message": "success",
+  "data": {
+    "orderId": "RAMP2043524994990452737",
+    "widgetUrl": "https://global-stg.transak.com?colorMode=DARK&apiKey=xxx&sessionId=xxx"
+  }
+}
+```
+
+#### LLM Tool Schema
+
+```json
+{
+  "name": "create_ramp_widget_url",
+  "description": "Create an on/off-ramp (Transak) widget URL for buy and/or sell. Requires buyOrSell (BUY, SELL, or BUY,SELL), symbol, email, and wallet with address and chain. Use when user wants to buy crypto with fiat, sell crypto to fiat, or open a ramp widget.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "buyOrSell": { "type": "string", "description": "BUY, SELL, or BUY,SELL" },
+      "symbol": { "type": "string", "description": "Token symbol (e.g., USDC)" },
+      "email": { "type": "string", "description": "User email" },
+      "wallet": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string" },
+          "chain": { "type": "string", "description": "Chain key (e.g., bsc, solana)" }
+        },
+        "required": ["address", "chain"]
+      },
+      "fiatAmount": { "type": "number", "description": "Optional fiat amount (often for BUY)" },
+      "fiatCurrency": { "type": "string", "description": "Optional fiat currency e.g. USD" }
+    },
+    "required": ["buyOrSell", "symbol", "email", "wallet"]
+  }
+}
+```
+
+---
+
 ## Response Codes
 
-| Code | Description |
-|------|-------------|
-| `0000` | Success |
+| Code   | Description     |
+| ------ | --------------- |
+| `0000` | Success         |
 | `0001` | Parameter error |
 | `0002` | General failure |
 
@@ -630,7 +796,7 @@ POST /api/skills/query_user
 
 ### Example 1: Get A-Pass Registration Link
 
-```
+```text
 User: How do I register for A-Pass?
 Assistant: [Call get_magiclink]
 Assistant: Please visit the following link to register: {register_url}
@@ -638,7 +804,7 @@ Assistant: Please visit the following link to register: {register_url}
 
 ### Example 2: Query A-Pass Status
 
-```
+```text
 User: Check A-Pass status for this address: 0x121C439ff356e806C3da108eE794c4Dd485984d3 (Base chain)
 Assistant: [Call query_apass, parameters: chain="base", address="0x121C439ff356e806C3da108eE794c4Dd485984d3"]
 Assistant: A-Pass information for this address: Tier 4, status active, expiration time...
@@ -646,7 +812,7 @@ Assistant: A-Pass information for this address: Tier 4, status active, expiratio
 
 ### Example 3: Query Deposit Address
 
-```
+```text
 User: What is the USDC deposit address for Solana address 9wF7Yp8MZk2J6qX4R5GQKxE3P7H8YyNQ1JZVfA6mB2c?
 Assistant: [Call query_deposit_address, parameters: chain="solana", address="9wF7Yp8MZk2J6qX4R5GQKxE3P7H8YyNQ1JZVfA6mB2c"]
 Assistant: Your USDC deposit address is: 2q2d2L1eZEhgVFv2nLz8hWbPPWGP7aXGkjD8uZd7mDGV
@@ -654,7 +820,7 @@ Assistant: Your USDC deposit address is: 2q2d2L1eZEhgVFv2nLz8hWbPPWGP7aXGkjD8uZd
 
 ### Example 4: Query Chain Configuration
 
-```
+```text
 User: What chains and tokens are supported in Cleanverse?
 Assistant: [Call query_chain_config]
 Assistant: Cleanverse supports the following chains:
@@ -667,7 +833,7 @@ Assistant: Cleanverse supports the following chains:
 
 ### Example 5: Query Deposit Institutions
 
-```
+```text
 User: Which institutions can I deposit USDT from on Base chain?
 Assistant: [Call query_deposit_institutions, parameters: chain="base", symbol="usdt"]
 Assistant: The following institutions support USDT deposits on Base:
@@ -676,7 +842,7 @@ Assistant: The following institutions support USDT deposits on Base:
 
 ### Example 6: Register User Address
 
-```
+```text
 User: I want to register my wallet for USDC deposits on Base
 Assistant: [Call register_data, parameters: chain="base", symbol="usdc", address="0x543b..."]
 Assistant: Your wallet has been registered. Your deposit address is: 0xd771...
@@ -684,11 +850,33 @@ Assistant: Your wallet has been registered. Your deposit address is: 0xd771...
 
 ### Example 7: Query User Registration Status
 
-```
+```text
 User: Check my registration status for USDC on Base
 Assistant: [Call query_user, parameters: chain="base", symbol="usdc", address="0x543b..."]
 Assistant: Your registration info:
 - User Address: 0x543b...
 - Deposit Address: 0xd771...
 - Status: Active
+```
+
+### Example 8: Query Ramp Supported Chains
+
+```text
+User: Which chains and tokens are supported for buying crypto with fiat?
+Assistant: [Call get_ramp_chain]
+Assistant: The following chains are supported for fiat ramp:
+- Solana: USDC, USDT
+- Base: USDC
+- Ethereum: USDC, USDT
+- BSC: USDC, USDT
+```
+
+### Example 9: Create Ramp Widget URL
+
+```text
+User: I want to buy USDC on BSC with my card
+Assistant: [Call create_ramp_widget_url, parameters: buyOrSell="BUY", symbol="USDC", email="user@example.com", wallet={"address": "0x9f4A7c81C5A4f249902CC3EEFe864D4d11f42d14", "chain": "bsc"}]
+Assistant: Here is your ramp widget URL:
+https://global-stg.transak.com?colorMode=DARK&apiKey=xxx&sessionId=xxx
+Please open this link in your browser to complete the purchase.
 ```

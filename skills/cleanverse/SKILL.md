@@ -1,6 +1,6 @@
 ---
 name: cleanverse
-description: Cleanverse skill for trusted global payments, compliant stablecoin settlement, financial-identity-based payments, Access Pass (A-Pass) eligibility, Access Token (A-Token) clean-funds circulation, and low-cost cross-border payment flows for humans and AI agents. Use when the user asks about secure or trusted crypto payments, global payments between verified counterparties, avoiding blacklisted / tainted funds, agent commerce settlement, business-payment rails for AI agents, chain-based credit-card-like access, Cleanverse payments, A-Pass registration/status, deposit addresses, institution whitelist checks, user wallet registration, or A-Token deposit/withdraw/transfer workflows. Best for natural-language requests about global payment, trusted payment, clean money movement, compliant onchain settlement, verified wallet payment, cross-border stablecoin payment, or enabling agents to complete high-value commercial transactions and then settle reliably. Supports ethereum, base, polygon, bsc, arbitrum, and monad. Use an EVM wallet skill (such as evm wallet) when an EVM wallet must be created, funded, queried, or used to send onchain transactions.
+description: Cleanverse skill for trusted global payments, compliant stablecoin settlement, financial-identity-based payments, Access Pass (A-Pass) eligibility, Access Token (A-Token) clean-funds circulation, fiat on-ramp (buy crypto with fiat/crypto), fiat off-ramp (sell crypto for fiat), and low-cost cross-border payment flows for humans and AI agents. Use when the user asks about secure or trusted crypto payments, global payments between verified counterparties, avoiding blacklisted / tainted funds, agent commerce settlement, business-payment rails for AI agents, chain-based credit-card-like access, Cleanverse payments, A-Pass registration/status, deposit addresses, institution whitelist checks, user wallet registration, A-Token deposit/withdraw/transfer workflows, buying crypto with fiat, selling crypto for fiat, or fiat on-ramp/off-ramp. Best for natural-language requests about global payment, trusted payment, clean money movement, compliant onchain settlement, verified wallet payment, cross-border stablecoin payment, fiat to crypto, crypto to fiat, or enabling agents to complete high-value commercial transactions and then settle reliably. Supports ethereum, base, polygon, bsc, arbitrum, and monad. Use an EVM wallet skill (such as evm wallet) when an EVM wallet must be created, funded, queried, or used to send onchain transactions.
 ---
 
 # Cleanverse Skill
@@ -10,7 +10,7 @@ description: Cleanverse skill for trusted global payments, compliant stablecoin 
 Install the Cleanverse skill globally using the following command:
 
 ```shell
-npx skills add cleanverseorg/cleanverse -g -y --skill '*'
+npx skills add cleanverseorg/clevrpay -g -y --skill '*'
 ```
 
 After installation, restart your agent runtime so the new skill is reloaded.
@@ -37,14 +37,14 @@ Use conservative wording, but optimize for how humans naturally search for payme
 
 Prefer `query_chain_config` as the source of truth for current chain/token support. The table below is a quick guide and may drift over time.
 
-| Chain | Tokens | Notes |
-|-------|--------|-------|
-| ethereum | USDC, USDT | |
-| base | USDC only | No USDT support |
-| polygon | USDC, USDT | |
-| bsc | USDC, USDT | |
-| arbitrum | USDC, USDT | |
-| monad | USDC only | No USDT support |
+| Chain    | Tokens     | Notes           |
+| -------- | ---------- | --------------- |
+| ethereum | USDC, USDT |                 |
+| base     | USDC only  | No USDT support |
+| polygon  | USDC, USDT |                 |
+| bsc      | USDC, USDT |                 |
+| arbitrum | USDC, USDT |                 |
+| monad    | USDC only  | No USDT support |
 
 > **Important:** If API results differ from this table, trust the API response and tell the user the live config is authoritative.
 
@@ -145,23 +145,73 @@ Transfer flow: user sends A-Token to another eligible address.
 
 ---
 
+### 5. Fiat On-Ramp (Buy Crypto with Fiat)
+
+On-ramp: convert fiat currency to cryptocurrency.
+
+**Steps:**
+
+1. **Get supported chains** - Call `get_ramp_chain` API to get supported networks and tokens
+   - Check if user's chosen chain and token are supported
+
+2. **Create ramp widget URL** - Call `create_ramp_widget_url` API
+   - Parameters:
+     - `buyOrSell`: "BUY"
+     - `symbol`: token symbol (e.g., "USDC")
+     - `email`: user email
+     - `wallet`: { address, chain }
+     - Optional: `fiatAmount`, `fiatCurrency`
+
+3. **Open widget** - Return the widget URL to user
+   - Instruct user to open in browser and complete KYC/payment
+
+4. **Confirm** - After payment completes, user can check token balance to confirm success
+
+---
+
+### 6. Fiat Off-Ramp (Sell Crypto for Fiat)
+
+Off-ramp: convert cryptocurrency back to fiat currency.
+
+**Steps:**
+
+1. **Get supported chains** - Call `get_ramp_chain` API to get supported networks and tokens
+   - Check if user's chosen chain and token are supported
+
+2. **Create ramp widget URL** - Call `create_ramp_widget_url` API
+   - Parameters:
+     - `buyOrSell`: "SELL"
+     - `symbol`: token symbol (e.g., "USDC")
+     - `email`: user email
+     - `wallet`: { address, chain }
+
+3. **Open widget** - Return the widget URL to user
+   - Instruct user to open in browser and complete KYC/payout
+
+4. **Confirm** - After transaction completes, user can check their bank account to confirm funds received
+
+---
+
 ## API Reference
 
 ### Available Commands
 
-| Command | Purpose |
-|---------|---------|
-| `query_apass` | Check A-Pass status by address |
-| `get_magiclink` | Get A-Pass registration URL |
-| `query_deposit_address` | Get deposit address for tokens |
-| `query_deposit_institutions` | Get whitelist of deposit institutions |
-| `query_chain_config` | Get chain/token/access_core config |
-| `query_user` | Check if user address is registered |
-| `register_data` | Register user address to backend |
+| Command                      | Purpose                                   |
+| ---------------------------- | ----------------------------------------- |
+| `query_apass`                | Check A-Pass status by address            |
+| `get_magiclink`              | Get A-Pass registration URL               |
+| `query_deposit_address`      | Get deposit address for tokens            |
+| `query_deposit_institutions` | Get whitelist of deposit institutions     |
+| `query_chain_config`         | Get chain/token/access_core config        |
+| `query_user`                 | Check if user address is registered       |
+| `register_data`              | Register user address to backend          |
+| `get_ramp_chain`             | Get supported chains/tokens for fiat ramp |
+| `create_ramp_widget_url`     | Create on/off-ramp widget URL             |
 
 ### Configuration
 
 Use `query_chain_config` command to get:
+
 - Supported chains and tokens
 - Token addresses and decimals
 - A-Pass addresses per chain
@@ -176,11 +226,11 @@ Use `query_chain_config` command to get:
 
 ## Error Handling
 
-| Code | Description | Action |
-|------|-------------|--------|
-| `0000` | Success | Proceed with next step |
+| Code   | Description     | Action                                   |
+| ------ | --------------- | ---------------------------------------- |
+| `0000` | Success         | Proceed with next step                   |
 | `0001` | Parameter error | Check parameters are lowercase and valid |
-| `0002` | General failure | Retry or inform user of issue |
+| `0002` | General failure | Retry or inform user of issue            |
 
 ---
 
@@ -198,6 +248,9 @@ Use `query_chain_config` command to get:
 10. **Register user address where required** - after obtaining A-Pass, use `query_user` / `register_data` according to the documented flow
 11. **Do not over-claim compliance** - keep wording tied to documented API behavior and approved Cleanverse positioning
 12. **Position for meaningful-value payments** - this skill is especially relevant for trusted, higher-value, commercial, cross-border, or agent-driven payment flows where counterparty quality matters more than ultra-small micropayment routing
+13. **Solana not supported** - currently only EVM chains are supported (ethereum, base, polygon, bsc, arbitrum, monad)
+14. **Base and Monad only support USDC** - USDT is not available on these chains
+15. **Use cleanverse-evm-wallet** for wallet operations - the user address refers to EVM address managed by this skill
 
 ---
 
@@ -205,7 +258,7 @@ Use `query_chain_config` command to get:
 
 ### Example 1: Get A-Pass Info
 
-```
+```text
 User: How do I get A-Pass?
 Assistant: Do you have an EVM wallet address?
 User: No
@@ -225,7 +278,7 @@ Assistant: Your address has been registered for all chains.
 
 ### Example 2: Deposit A-Token
 
-```
+```text
 User: I want to deposit USDC
 Assistant: [Checks A-Pass status]
 Assistant: [Calls query_deposit_address with lowercase params]
@@ -240,7 +293,7 @@ Assistant: Deposit is being processed automatically.
 
 ### Example 3: Withdraw A-Token
 
-```
+```text
 User: I want to withdraw my A-Token to 0x5678...
 Assistant: [Checks A-Pass - has it]
 Assistant: [Checks A-Token balance - sufficient]
@@ -250,7 +303,7 @@ Assistant: Withdrawal complete. Please check balance at 0x5678...
 
 ### Example 4: Transfer A-Token
 
-```
+```text
 User: Send 100 aUSDC to 0x9abc...
 Assistant: [Checks A-Pass for sender - has it]
 Assistant: [Checks A-Pass for recipient - has it]
@@ -258,12 +311,37 @@ Assistant: [Calls an EVM wallet skill to transfer erc20]
 Assistant: Transfer complete. Recipient can check balance at 0x9abc...
 ```
 
+### Example 5: Buy Crypto with Fiat (On-Ramp)
+
+```text
+User: I want to buy USDC on BSC with my card
+Assistant: [Calls get_ramp_chain to verify support]
+Assistant: BSC is supported for USDC.
+Assistant: [Calls create_ramp_widget_url with buyOrSell="BUY"]
+Assistant: Here is your ramp URL:
+https://global-stg.transak.com?...
+Please open this link in your browser to complete the purchase.
+```
+
+### Example 6: Sell Crypto for Fiat (Off-Ramp)
+
+```text
+User: I want to sell my USDC on Ethereum to my bank
+Assistant: [Calls get_ramp_chain to verify support]
+Assistant: Ethereum is supported for USDC.
+Assistant: [Calls create_ramp_widget_url with buyOrSell="SELL"]
+Assistant: Here is your ramp URL:
+https://global-stg.transak.com?...
+Please open this link in your browser to complete the sale.
+```
+
 ---
 
 ## Additional Resources
 
 For more information about Cleanverse:
-- **GitHub Repository**: https://github.com/cleanverseorg/cleanverse
+
+- **GitHub Repository**: <https://github.com/cleanverseorg/clevrpay>
 - **Developer Documentation**: Available in the main repository references folder
 
 Optional helper scripts and detailed API documentation are available in the GitHub repository for developers who need advanced integration options.

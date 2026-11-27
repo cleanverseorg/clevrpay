@@ -84,6 +84,30 @@ Use when the wallet needs to be registered / mapped for a chain and token.
   - bind my address
   - set up my deposit mapping
 
+## get_ramp_chain
+
+Use when the user asks about on/off-ramp (fiat ↔ crypto) support.
+
+- Required params: none
+- Returns: supported chains and token symbols for fiat ramp
+- Common phrasing:
+  - which chains support buying crypto with fiat
+  - can I buy USDC with my card
+  - what tokens can I sell to fiat
+
+## create_ramp_widget_url
+
+Use when the user wants to buy crypto with fiat or sell crypto to fiat.
+
+- Required params: `buyOrSell`, `symbol`, `email`, `wallet` (address + chain)
+- Optional: `fiatAmount`, `fiatCurrency`
+- Returns: widget URL for Transak ramp widget
+- Common phrasing:
+  - buy crypto with card
+  - sell crypto to bank
+  - on-ramp
+  - off-ramp
+
 ## Decision shortcut
 
 - signup / registration link -> `get_magiclink`
@@ -93,3 +117,5 @@ Use when the wallet needs to be registered / mapped for a chain and token.
 - confirm supported chains/tokens -> `query_chain_config`
 - check existing registration -> `query_user`
 - create registration mapping -> `register_data`
+- check ramp support -> `get_ramp_chain`
+- buy/sell crypto with fiat -> `create_ramp_widget_url`

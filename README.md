@@ -5,7 +5,7 @@ This repo contains the Cleanverse payment skill.
 ## Install
 
 ```shell
-npx skills add cleanverseorg/cleanverse -g -y --skill '*'
+npx skills add cleanverseorg/clevrpay -g -y --skill '*'
 ```
 
 ## Notes
